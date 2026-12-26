@@ -329,3 +329,106 @@ button:active {
     width: 48%;
   }
 }
+
+/* M WORLD — Premium Player Upgrade */
+
+footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px;
+  background: rgba(8, 12, 19, 0.97);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid #263244;
+}
+
+#nowTitle {
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+#nowArtist {
+  color: #a2adbd;
+  font-size: 13px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.controls button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.controls button:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 18px #1ed76066;
+}
+
+#play {
+  width: 54px;
+  height: 54px;
+  font-size: 20px;
+  box-shadow: 0 0 18px #1ed76055;
+}
+
+#seek {
+  accent-color: #1ed760;
+  cursor: pointer;
+  height: 5px;
+}
+
+#seek:hover {
+  filter: drop-shadow(0 0 5px #1ed760);
+}
+
+#volume {
+  accent-color: #1ed760;
+}
+
+#elapsed,
+#duration {
+  color: #a2adbd;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes playerGlow {
+  0%, 100% { box-shadow: 0 0 10px #1ed76044; }
+  50% { box-shadow: 0 0 24px #1ed76099; }
+}
+
+#play {
+  animation: playerGlow 2s infinite;
+}
+
+.card {
+  transition: transform .25s ease, background .25s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+@media(max-width: 600px) {
+  footer {
+    padding: 12px 8px;
+  }
+
+  .controls {
+    gap: 6px;
+  }
+
+  #play {
+    width: 48px;
+    height: 48px;
+  }
+}
