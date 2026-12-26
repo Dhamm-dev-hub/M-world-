@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MyCloud Music — Personal Cloud Streaming</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        cloud: {
+                            bg: '#060609',
+                            surface: '#111118',
+                            card: '#161622',
+                            border: 'rgba(255,255,255,0.08)',
+                            purple: '#8B5CF6',
+                            blue: '#3B82F6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060609;
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.6); }
+
+        /* Ambient Gradients */
+        .ambient-bg {
+            background: 
+                radial-gradient(circle at 15% 0%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 85% 10%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
+                #060609;
+        }
+        .glass-panel {
+            background: rgba(17, 17, 24, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        .gradient-btn:active { transform: scale(0.97); }
+        .gradient-text {
+            background: linear-gradient(135deg, #C4B5FD 0%, #93C5FD 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Range Input (Seek Bar) */
+        input[type="range"].seek-bar {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            height: 4px;
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"].seek-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.8);
+            transition: transform 0.15s;
+        }
+        input[type="range"].seek-bar:hover::-webkit-slider-thumb {
+            transform: scale(1.25);
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spinSlow 14s linear infinite; }
+        .paused-spin { animation-play-state: paused; }
+    </style>
+</head>
+<body class="ambient-bg min-h-screen flex flex-col">
+
+    <!-- ==================== AUTH SCREEN ==================== -->
+    <div id="auth-screen" class="hidden fixed inset-0 z-50 ambient-bg flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-panel rounded-3xl p-7 shadow-2xl animate-fade-in">
+            <div class="flex flex-col items-center text-center mb-7">
+                <div class="w-16 h-16 rounded-2xl gradient-btn flex items-center justify-center mb-4">
+                    <i data-lucide="cloud-lightning" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">MyCloud <span class="gradient-text">Music</span></h1>
+                <p class="text-sm text-slate-400 mt-1">Stream your personal audio library anywhere without filling up phone storage.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 bg-white/5 p-1 rounded-xl mb-5">
+                <button id="tab-login" class="py-2 rounded-lg text-sm font-semibold bg-white/10 text-white transition">Log In</button>
+                <button id="tab-signup" class="py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition">Sign Up</button>
+            </div>
+
+            <form id="auth-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
+                    <input type="email" id="auth-email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                    <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-purple-500 transition">
+                </div>
+                <p id="auth-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg p-2.5"></p>
+                <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2">
+                    <span>Sign In to Cloud</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-5 border-t border-white/10">
+                <button id="btn-guest-auth" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-sm font-medium transition flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+                    <span>Continue with Instant Cloud Session</span>
+                </button>
+                <p class="text-[11px] text-slate-500 text-center mt-3">Private library protected by cloud authentication. Storage capacity depends on your configured cloud plan.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="app-shell" class="hidden flex-1 flex flex-col max-w-5xl w-full mx-auto pb-40">
+        
+        <!-- Top Header -->
+        <header class="sticky top-0 z-30 glass-panel border-t-0 border-x-0 px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center">
+                    <i data-lucide="disc-3" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold leading-tight tracking-tight">MyCloud <span class="gradient-text">Music</span></h1>
+                    <p class="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="cloud-status-text">Cloud Connected</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="switchView('upload')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition" title="Upload Audio">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                </button>
+                <button onclick="switchView('profile')" class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500/30 to-blue-500/30 border border-white/15 flex items-center justify-center text-xs font-bold text-purple-200" id="header-avatar">
+                    MC
+                </button>
+            </div>
+        </header>
+
+        <!-- View Container -->
+        <main class="flex-1 px-4 sm:px-6 pt-5 space-y-6">
+
+            <!-- 1. HOME VIEW -->
+            <section id="view-home" class="view-section space-y-6 animate-fade-in">
+                <!-- Hero Banner -->
+                <div class="relative overflow-hidden rounded-3xl p-5 sm:p-7 bg-gradient-to-br from-purple-900/60 via-indigo-900/40 to-blue-900/50 border border-white/10">
+                    <div class="relative z-10 max-w-lg">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium text-purple-200 mb-3">
+                            <i data-lucide="cloud" class="w-3 h-3"></i> Stream directly from cloud
+                        </span>
+                        <h2 id="home-greeting" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-1.5">Good afternoon</h2>
+                        <p class="text-sm text-slate-300/90 mb-5">Your personal MP3, WAV, AAC & FLAC collection, streamed on demand to save phone storage.</p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="playAllTracks()" class="px-5 py-2.5 rounded-xl gradient-btn text-sm font-semibold text-white flex items-center gap-2">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i> Play Library
+                            </button>
+                            <button onclick="switchView('upload')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-medium text-white flex items-center gap-2 transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Upload Song
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats Row -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <p class="text-[11px] text-slate-400">Tracks</p>
+                        <p id="stat-total-songs" class="text-xl font-bold mt-0.5">0</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <p class="text-[11px] text-slate-400">Favorites</p>
+                        <p id="stat-total-favs" class="text-xl font-bold mt-0.5 text-purple-300">0</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <p class="text-[11px] text-slate-400">Cloud Used</p>
+                        <p id="stat-storage-used" class="text-xl font-bold mt-0.5 text-blue-300">0 MB</p>
+                    </div>
+                </div>
+
+                <!-- Recently Played -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-bold">Recently Played</h3>
+                        <button onclick="switchView('library')" class="text-xs font-medium text-purple-400 hover:text-purple-300">See all</button>
+                    </div>
+                    <div id="home-recent-list" class="flex gap-3.5 overflow-x-auto pb-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Latest Uploads -->
+                <div>
+                    <h3 class="text-base font-bold mb-3">Your Cloud Tracks</h3>
+                    <div id="home-tracks-list" class="space-y-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. SEARCH VIEW -->
+            <section id="view-search" class="view-section hidden space-y-5 animate-fade-in">
+                <h2 class="text-2xl font-bold">Search</h2>
+                <div class="relative">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="Search songs, artists, or albums..." class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-purple-500 transition">
+                </div>
+                <div id="search-results" class="space-y-2">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- 3. MY LIBRARY VIEW -->
+            <section id="view-library" class="view-section hidden space-y-5 animate-fade-in">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold">My Library</h2>
+                    <button onclick="openPlaylistModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i> New Playlist
+                    </button>
+                </div>
+
+                <!-- Library Filter Chips -->
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                    <button onclick="setLibraryFilter('all')" data-filter="all" class="lib-chip px-4 py-2 rounded-full text-xs font-semibold bg-purple-600 text-white shrink-0">All Songs</button>
+                    <button onclick="setLibraryFilter('favorites')" data-filter="favorites" class="lib-chip px-4 py-2 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 shrink-0">Favorites</button>
+                    <button onclick="setLibraryFilter('recent')" data-filter="recent" class="lib-chip px-4 py-2 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 shrink-0">Recently Played</button>
+                    <button onclick="setLibraryFilter('playlists')" data-filter="playlists" class="lib-chip px-4 py-2 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 shrink-0">Playlists</button>
+                </div>
+
+                <div id="library-content" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- 4. UPLOAD VIEW -->
+            <section id="view-upload" class="view-section hidden space-y-5 animate-fade-in">
+                <div>
+                    <h2 class="text-2xl font-bold">Upload Music</h2>
+                    <p class="text-sm text-slate-400 mt-1">Supports MP3, WAV, AAC, M4A & FLAC. Files stream directly from the cloud.</p>
+                </div>
+
+                <form id="upload-form" class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+                    <!-- Audio File Dropzone -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-2">Audio File *</label>
+                        <label for="upload-audio-file" class="flex flex-col items-center justify-center border-2 border-dashed border-purple-500/40 hover:border-purple-400 bg-purple-500/5 rounded-2xl p-6 cursor-pointer transition text-center">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 flex items-center justify-center mb-3 text-purple-300">
+                                <i data-lucide="music" class="w-6 h-6"></i>
+                            </div>
+                            <p id="audio-file-label" class="text-sm font-semibold text-white">Tap to select audio from device</p>
+                            <p class="text-xs text-slate-400 mt-1">MP3, WAV, AAC, FLAC (Max 50 MB recommended)</p>
+                            <input type="file" id="upload-audio-file" accept=".mp3,.wav,.aac,.flac,.m4a,audio/*" class="hidden" required>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Song Title *</label>
+                            <input type="text" id="upload-title" required placeholder="e.g. Midnight Echoes" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Artist Name *</label>
+                            <input type="text" id="upload-artist" required placeholder="e.g. Nova Wave" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Album Name</label>
+                            <input type="text" id="upload-album" placeholder="e.g. Cloud Sessions" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Cover Artwork (Optional)</label>
+                            <input type="file" id="upload-cover-file" accept="image/*" class="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-purple-600 file:text-white file:text-xs file:font-semibold">
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div id="upload-progress-container" class="hidden space-y-2 bg-white/5 p-4 rounded-xl border border-white/10">
+                        <div class="flex justify-between text-xs font-medium">
+                            <span id="upload-status-msg" class="text-purple-300">Uploading to Cloud Storage...</span>
+                            <span id="upload-percent" class="text-white">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                            <div id="upload-progress-bar" class="h-full gradient-btn transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="upload-submit-btn" class="w-full py-3.5 rounded-xl gradient-btn text-white font-semibold text-sm flex items-center justify-center gap-2">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Upload & Save to Cloud</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- 5. PROFILE VIEW -->
+            <section id="view-profile" class="view-section hidden space-y-5 animate-fade-in">
+                <h2 class="text-2xl font-bold">Profile & Cloud Storage</h2>
+
+                <!-- Account Card -->
+                <div class="glass-panel rounded-3xl p-5 flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl gradient-btn flex items-center justify-center text-xl font-bold" id="profile-avatar">
+                        MC
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="profile-email" class="font-bold text-base truncate">Cloud Listener</h3>
+                        <p class="text-xs text-slate-400 truncate mt-0.5">User ID: <span id="profile-uid" class="font-mono text-slate-300">—</span></p>
+                        <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">Private Library Active</span>
+                    </div>
+                </div>
+
+                <!-- Storage Usage Card -->
+                <div class="glass-panel rounded-3xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm flex items-center gap-2">
+                            <i data-lucide="hard-drive" class="w-4 h-4 text-blue-400"></i> Cloud Storage Usage
+                        </h3>
+                        <span id="storage-quota-text" class="text-xs font-semibold text-purple-300">0 MB / 1 TB</span>
+                    </div>
+                    <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+                        <div id="storage-usage-bar" class="h-full bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-300" style="width: 2%"></div>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Audio files are streamed over HTTPS using byte-range requests and are not permanently downloaded to your phone. Total capacity and redundancy depend on your configured Firebase/Supabase storage plan and backup settings.
+                    </p>
+                </div>
+
+                <!-- Settings -->
+                <div class="glass-panel rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center justify-between py-1">
+                        <div>
+                            <p class="text-sm font-semibold">Low-Bandwidth Mode</p>
+                            <p class="text-xs text-slate-400">Minimize audio preloading for slow connections</p>
+                        </div>
+                        <button id="toggle-low-bandwidth" onclick="toggleLowBandwidth()" class="w-12 h-6 rounded-full bg-white/15 relative transition p-0.5">
+                            <span id="low-bw-knob" class="block w-5 h-5 rounded-full bg-white transition-transform translate-x-0"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="handleSignOut()" class="w-full py-3.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-400 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                </button>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== MINI PLAYER BAR ==================== -->
+    <div id="mini-player" class="hidden fixed bottom-[72px] left-2 right-2 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-3xl z-40 glass-panel rounded-2xl p-2.5 shadow-2xl border border-purple-500/20">
+        <!-- Mini progress line -->
+        <div class="absolute top-0 left-3 right-3 h-0.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="mini-progress-bar" class="h-full bg-gradient-to-r from-purple-500 to-blue-400" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center gap-3">
+            <img id="mini-cover" src="https://placehold.co/96x96/1e1b4b/a78bfa?text=♪" onerror="this.src='https://placehold.co/96x96/1e1b4b/a78bfa?text=♪'" onclick="openFullPlayer()" class="w-11 h-11 rounded-xl object-cover cursor-pointer bg-white/5 shrink-0">
+            <div onclick="openFullPlayer()" class="flex-1 min-w-0 cursor-pointer">
+                <p id="mini-title" class="text-sm font-semibold truncate text-white">Not Playing</p>
+                <p id="mini-artist" class="text-xs text-slate-400 truncate">Select a song to stream</p>
+            </div>
+            <div class="flex items-center gap-1">
+                <button onclick="toggleFavoriteCurrent()" class="p-2 text-slate-300 hover:text-purple-400 transition">
+                    <i id="mini-fav-icon" data-lucide="heart" class="w-4 h-4"></i>
+                </button>
+                <button onclick="togglePlayPause()" class="w-9 h-9 rounded-full gradient-btn flex items-center justify-center text-white">
+                    <i id="mini-play-icon" data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                </button>
+                <button onclick="playNext()" class="p-2 text-slate-300 hover:text-white transition">
+                    <i data-lucide="skip-forward" class="w-4 h-4 fill-current"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FULL SCREEN PLAYER MODAL ==================== -->
+    <div id="full-player" class="hidden fixed inset-0 z-50 ambient-bg flex flex-col justify-between p-6 max-w-lg mx-auto w-full animate-fade-in">
+        <div class="flex items-center justify-between">
+            <button onclick="closeFullPlayer()" class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300">
+                <i data-lucide="chevron-down" class="w-5 h-5"></i>
+            </button>
+            <div class="text-center">
+                <p class="text-[10px] uppercase tracking-widest text-purple-300 font-semibold">Now Streaming</p>
+                <p id="full-album" class="text-xs text-slate-400 truncate max-w-[180px]">MyCloud Library</p>
+            </div>
+            <button onclick="toggleFavoriteCurrent()" class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300">
+                <i id="full-fav-icon" data-lucide="heart" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="flex flex-col items-center my-6">
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(139,92,246,0.3)] border border-white/10">
+                <img id="full-cover" src="https://placehold.co/400x400/1e1b4b/a78bfa?text=MyCloud" onerror="this.src='https://placehold.co/400x400/1e1b4b/a78bfa?text=MyCloud'" class="w-full h-full object-cover">
+            </div>
+            <div class="text-center mt-6 w-full">
+                <h2 id="full-title" class="text-2xl font-extrabold truncate">Song Title</h2>
+                <p id="full-artist" class="text-sm text-purple-300 mt-1 truncate">Artist Name</p>
+            </div>
+        </div>
+
+        <div class="space-y-5 pb-4">
+            <!-- Seek Bar -->
+            <div class="space-y-1.5">
+                <input type="range" id="seek-bar" min="0" max="100" value="0" class="w-full seek-bar">
+                <div class="flex justify-between text-[11px] font-medium text-slate-400">
+                    <span id="time-current">0:00</span>
+                    <span id="time-duration">0:00</span>
+                </div>
+            </div>
+
+            <!-- Main Playback Controls -->
+            <div class="flex items-center justify-between px-2">
+                <button onclick="toggleShuffle()" id="btn-shuffle" class="p-2.5 text-slate-400 hover:text-white transition">
+                    <i data-lucide="shuffle" class="w-5 h-5"></i>
+                </button>
+                <button onclick="playPrevious()" class="p-3 text-white hover:text-purple-300 transition">
+                    <i data-lucide="skip-back" class="w-7 h-7 fill-current"></i>
+                </button>
+                <button onclick="togglePlayPause()" class="w-16 h-16 rounded-full gradient-btn flex items-center justify-center text-white shadow-xl">
+                    <i id="full-play-icon" data-lucide="play" class="w-7 h-7 fill-current ml-1"></i>
+                </button>
+                <button onclick="playNext()" class="p-3 text-white hover:text-purple-300 transition">
+                    <i data-lucide="skip-forward" class="w-7 h-7 fill-current"></i>
+                </button>
+                <button onclick="toggleRepeat()" id="btn-repeat" class="p-2.5 text-slate-400 hover:text-white transition">
+                    <i data-lucide="repeat" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-40 glass-panel border-b-0 border-x-0 px-2 pb-safe">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 h-[64px]">
+            <button onclick="switchView('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-purple-400 transition">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Home</span>
+            </button>
+            <button onclick="switchView('search')" data-nav="search" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <i data-lucide="search" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Search</span>
+            </button>
+            <button onclick="switchView('library')" data-nav="library" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <i data-lucide="library" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Library</span>
+            </button>
+            <button onclick="switchView('upload')" data-nav="upload" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Upload</span>
+            </button>
+            <button onclick="switchView('profile')" data-nav="profile" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Profile</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== CUSTOM MODAL (Playlist / Toast) ==================== -->
+    <div id="playlist-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm glass-panel rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg font-bold">Create Playlist</h3>
+            <input type="text" id="new-playlist-name" placeholder="Playlist name (e.g. Late Night Vibes)" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none focus:border-purple-500">
+            <div class="flex gap-2">
+                <button onclick="closePlaylistModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 text-sm font-medium text-slate-300">Cancel</button>
+                <button onclick="createPlaylist()" class="flex-1 py-2.5 rounded-xl gradient-btn text-sm font-semibold text-white">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-purple-500/40 text-xs font-semibold text-white shadow-2xl"></div>
+
+    <!-- Hidden Audio Element for Streaming -->
+    <audio id="audio-player" preload="metadata" crossorigin="anonymous"></audio>
+
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, onAuthStateChanged, signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, signInAnonymously, 
+            signInWithCustomToken, signOut 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, 
+            onSnapshot, setDoc 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { 
+            getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        // Environment Config
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mycloud-music-app';
+        let firebaseConfig = null;
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        } catch (e) { console.warn("Firebase config parse error", e); }
+
+        let app, auth, db, storage;
+        let currentUser = null;
+        let authMode = 'login';
+        let useCloud = false;
+
+        // App State
+        let tracks = [];
+        let playlists = [];
+        let queue = [];
+        let currentIndex = -1;
+        let isPlaying = false;
+        let isShuffle = false;
+        let isRepeat = false;
+        let lowBandwidth = false;
+        let currentLibraryFilter = 'all';
+        const STORAGE_QUOTA_MB = 1024 * 1024; // 1 TB (1,024 GB)
+        const STORAGE_QUOTA_LABEL = '1 TB';
+
+        const audio = document.getElementById('audio-player');
+
+        // Default demo tracks (fallback when no uploads yet or offline preview)
+        const demoCover = (text, bg = '1e1b4b') => `https://placehold.co/300x300/${bg}/c4b5fd?text=${encodeURIComponent(text)}`;
+
+        // UI Helpers
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        };
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 MB';
+            const mb = bytes / (1024 * 1024);
+            return mb < 0.1 ? `${(bytes / 1024).toFixed(0)} KB` : `${mb.toFixed(1)} MB`;
+        }
+
+        function formatTime(sec) {
+            if (isNaN(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function updateGreeting() {
+            const h = new Date().getHours();
+            const g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+            document.getElementById('home-greeting').textContent = g;
+        }
+
+        // Initialize Firebase or Local Fallback
+        async function init() {
+            updateGreeting();
+            lucide.createIcons();
+
+            if (firebaseConfig && firebaseConfig.apiKey) {
+                try {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    storage = getStorage(app);
+                    useCloud = true;
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            currentUser = user;
+                            showMainApp();
+                            subscribeToCloudData();
+                        } else {
+                            currentUser = null;
+                            showAuthScreen();
+                        }
+                    });
+                } catch (err) {
+                    console.error("Firebase init failed, using local session:", err);
+                    initLocalSession();
+                }
+            } else {
+                initLocalSession();
+            }
+        }
+
+        function initLocalSession() {
+            useCloud = false;
+            currentUser = { uid: 'local-user-demo', email: 'demo@mycloud.music' };
+            document.getElementById('cloud-status-text').textContent = 'Preview Mode';
+            showMainApp();
+            renderAll();
+        }
+
+        function showAuthScreen() {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('bottom-nav').classList.add('hidden');
+            document.getElementById('mini-player').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('bottom-nav').classList.remove('hidden');
+
+            const label = currentUser.email || 'Cloud User';
+            const initials = label.slice(0, 2).toUpperCase();
+            document.getElementById('header-avatar').textContent = initials;
+            document.getElementById('profile-avatar').textContent = initials;
+            document.getElementById('profile-email').textContent = currentUser.email || 'Anonymous Cloud User';
+            document.getElementById('profile-uid').textContent = currentUser.uid;
+            lucide.createIcons();
+        }
+
+        // Auth Form Logic
+        document.getElementById('tab-login').addEventListener('click', () => {
+            authMode = 'login';
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('tab-login').className = 'py-2 rounded-lg text-sm font-semibold bg-white/10 text-white transition';
+            document.getElementById('tab-signup').className = 'py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition';
+            document.getElementById('auth-submit-btn').querySelector('span').textContent = 'Sign In to Cloud';
+        });
+
+        document.getElementById('tab-signup').addEventListener('click', () => {
+            authMode = 'signup';
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('tab-signup').className = 'py-2 rounded-lg text-sm font-semibold bg-white/10 text-white transition';
+            document.getElementById('tab-login').className = 'py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition';
+            document.getElementById('auth-submit-btn').querySelector('span').textContent = 'Create Cloud Account';
+        });
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const pass = document.getElementById('auth-password').value;
+            const errEl = document.getElementById('auth-error');
+            errEl.classList.add('hidden');
+            try {
+                if (authMode === 'login') {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, pass);
+                }
+            } catch (err) {
+                errEl.textContent = err.message.replace('Firebase: ', '');
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('btn-guest-auth').addEventListener('click', async () => {
+            if (!useCloud) return initLocalSession();
+            try {
+                await signInAnonymously(auth);
+            } catch (err) {
+                showToast("Unable to start session: " + err.message);
+            }
+        });
+
+        window.handleSignOut = async function() {
+            audio.pause();
+            if (useCloud && auth) await signOut(auth);
+            else showAuthScreen();
+        };
+
+        // Firestore Real-time Sync (RULE 1 & RULE 2 compliant)
+        function subscribeToCloudData() {
+            if (!useCloud || !currentUser) return;
+            const songsCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'songs');
+            onSnapshot(songsCol, (snap) => {
+                tracks = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderAll();
+            }, (err) => console.error("Songs sync error:", err));
+
+            const plCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'playlists');
+            onSnapshot(plCol, (snap) => {
+                playlists = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderLibrary();
+            }, (err) => console.error("Playlists sync error:", err));
+        }
+
+        // Upload Handler
+        document.getElementById('upload-audio-file').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('audio-file-label').textContent = `${file.name} (${formatBytes(file.size)})`;
+            const titleInput = document.getElementById('upload-title');
+            if (!titleInput.value) {
+                titleInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
+            }
+        });
+
+        document.getElementById('upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const audioFile = document.getElementById('upload-audio-file').files[0];
+            const coverFile = document.getElementById('upload-cover-file').files[0];
+            const title = document.getElementById('upload-title').value.trim();
+            const artist = document.getElementById('upload-artist').value.trim();
+            const album = document.getElementById('upload-album').value.trim() || 'Singles';
+
+            if (!audioFile) return showToast("Please select an audio file.");
+
+            const progBox = document.getElementById('upload-progress-container');
+            const progBar = document.getElementById('upload-progress-bar');
+            const progPct = document.getElementById('upload-percent');
+            const progMsg = document.getElementById('upload-status-msg');
+            const btn = document.getElementById('upload-submit-btn');
+
+            progBox.classList.remove('hidden');
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+
+            try {
+                if (useCloud && storage && currentUser) {
+                    const timestamp = Date.now();
+                    const audioPath = `artifacts/${appId}/users/${currentUser.uid}/audio/${timestamp}_${audioFile.name}`;
+                    const audioRef = ref(storage, audioPath);
+
+                    const uploadTask = uploadBytesResumable(audioRef, audioFile);
+                    const audioUrl = await new Promise((resolve, reject) => {
+                        uploadTask.on('state_changed',
+                            (snapshot) => {
+                                const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+                                progBar.style.width = `${pct}%`;
+                                progPct.textContent = `${pct}%`;
+                            },
+                            reject,
+                            async () => resolve(await getDownloadURL(uploadTask.snapshot.ref))
+                        );
+                    });
+
+                    let coverUrl = demoCover(title.slice(0, 10));
+                    if (coverFile) {
+                        progMsg.textContent = "Uploading cover artwork...";
+                        const coverRef = ref(storage, `artifacts/${appId}/users/${currentUser.uid}/covers/${timestamp}_${coverFile.name}`);
+                        await uploadBytesResumable(coverRef, coverFile);
+                        coverUrl = await getDownloadURL(coverRef);
+                    }
+
+                    const songsCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'songs');
+                    await addDoc(songsCol, {
+                        title, artist, album,
+                        audioUrl, audioPath, coverUrl,
+                        sizeBytes: audioFile.size,
+                        mimeType: audioFile.type || 'audio/mpeg',
+                        isFavorite: false,
+                        lastPlayedAt: 0,
+                        createdAt: timestamp
+                    });
+                } else {
+                    // Instant local object URL stream fallback for preview
+                    progBar.style.width = '100%';
+                    progPct.textContent = '100%';
+                    const audioUrl = URL.createObjectURL(audioFile);
+                    const coverUrl = coverFile ? URL.createObjectURL(coverFile) : demoCover(title.slice(0, 10));
+                    tracks.unshift({
+                        id: 'local-' + Date.now(),
+                        title, artist, album, audioUrl, coverUrl,
+                        sizeBytes: audioFile.size,
+                        isFavorite: false,
+                        lastPlayedAt: 0,
+                        createdAt: Date.now()
+                    });
+                    renderAll();
+                }
+
+                showToast("Uploaded to MyCloud successfully!");
+                document.getElementById('upload-form').reset();
+                document.getElementById('audio-file-label').textContent = 'Tap to select audio from device';
+                setTimeout(() => switchView('home'), 600);
+            } catch (err) {
+                console.error("Upload failed:", err);
+                showToast("Upload failed: " + (err.message || "Network error"));
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+                setTimeout(() => { progBox.classList.add('hidden'); progBar.style.width = '0%'; }, 1000);
+            }
+        });
+
+        // Navigation
+        window.switchView = function(viewName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === viewName;
+                btn.classList.toggle('text-purple-400', active);
+                btn.classList.toggle('text-slate-400', !active);
+            });
+            lucide.createIcons();
+        };
+
+        // Rendering
+        function renderAll() {
+            const totalBytes = tracks.reduce((sum, t) => sum + (t.sizeBytes || 0), 0);
+            const usedMB = totalBytes / (1024 * 1024);
+            const favCount = tracks.filter(t => t.isFavorite).length;
+
+            document.getElementById('stat-total-songs').textContent = tracks.length;
+            document.getElementById('stat-total-favs').textContent = favCount;
+            document.getElementById('stat-storage-used').textContent = `${usedMB.toFixed(1)} MB`;
+            const usedLabel = usedMB >= 1024 ? `${(usedMB / 1024).toFixed(2)} GB` : `${usedMB.toFixed(1)} MB`;
+            document.getElementById('storage-quota-text').textContent = `${usedLabel} / ${STORAGE_QUOTA_LABEL}`;
+            document.getElementById('storage-usage-bar').style.width = `${Math.min(100, Math.max(2, (usedMB / STORAGE_QUOTA_MB) * 100))}%`;
+
+            renderHome();
+            renderLibrary();
+            renderSearch();
+            lucide.createIcons();
+        }
+
+        function trackRowHTML(track) {
+            const isCurrent = queue[currentIndex]?.id === track.id;
+            return `
+                <div class="glass-panel rounded-2xl p-2.5 flex items-center gap-3 hover:bg-white/10 transition group">
+                    <div onclick="playTrackById('${track.id}')" class="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 cursor-pointer">
+                        <img src="${track.coverUrl || demoCover(track.title)}" onerror="this.src='${demoCover('♪')}'" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/40 flex items-center justify-center ${isCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition">
+                            <i data-lucide="${isCurrent && isPlaying ? 'pause' : 'play'}" class="w-5 h-5 text-white fill-current"></i>
+                        </div>
+                    </div>
+                    <div onclick="playTrackById('${track.id}')" class="flex-1 min-w-0 cursor-pointer">
+                        <p class="text-sm font-semibold truncate ${isCurrent ? 'text-purple-400' : 'text-white'}">${track.title}</p>
+                        <p class="text-xs text-slate-400 truncate">${track.artist} • ${track.album || 'Single'}</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="toggleFavorite('${track.id}')" class="p-2 text-slate-400 hover:text-purple-400 transition">
+                            <i data-lucide="heart" class="w-4 h-4 ${track.isFavorite ? 'fill-purple-500 text-purple-500' : ''}"></i>
+                        </button>
+                        <button onclick="deleteTrack('${track.id}')" class="p-2 text-slate-500 hover:text-rose-400 transition" title="Delete from cloud">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHome() {
+            const recentList = document.getElementById('home-recent-list');
+            const recent = tracks.filter(t => t.lastPlayedAt > 0).sort((a, b) => b.lastPlayedAt - a.lastPlayedAt).slice(0, 8);
+            const displayRecent = recent.length ? recent : tracks.slice(0, 6);
+
+            recentList.innerHTML = displayRecent.length ? displayRecent.map(t => `
+                <div onclick="playTrackById('${t.id}')" class="w-32 shrink-0 cursor-pointer group">
+                    <img src="${t.coverUrl || demoCover(t.title)}" onerror="this.src='${demoCover('♪')}'" class="w-32 h-32 rounded-2xl object-cover border border-white/10 group-hover:scale-[1.03] transition">
+                    <p class="text-xs font-semibold truncate mt-2 text-white">${t.title}</p>
+                    <p class="text-[11px] text-slate-400 truncate">${t.artist}</p>
+                </div>
+            `).join('') : `<p class="text-xs text-slate-500 py-3">Upload your first song to see it here.</p>`;
+
+            const listEl = document.getElementById('home-tracks-list');
+            listEl.innerHTML = tracks.length ? tracks.slice(0, 10).map(trackRowHTML).join('') : `
+                <div class="glass-panel rounded-2xl p-8 text-center">
+                    <i data-lucide="cloud-upload" class="w-10 h-10 text-purple-400 mx-auto mb-3 opacity-80"></i>
+                    <p class="text-sm font-semibold">Your cloud library is empty</p>
+                    <p class="text-xs text-slate-400 mt-1 mb-4">Upload MP3, WAV, AAC, or FLAC files to start streaming.</p>
+                    <button onclick="switchView('upload')" class="px-4 py-2 rounded-xl gradient-btn text-xs font-semibold text-white">Upload Song</button>
+                </div>
+            `;
+        }
+
+        window.setLibraryFilter = function(filter) {
+            currentLibraryFilter = filter;
+            document.querySelectorAll('.lib-chip').forEach(c => {
+                const active = c.dataset.filter === filter;
+                c.className = active
+                    ? 'lib-chip px-4 py-2 rounded-full text-xs font-semibold bg-purple-600 text-white shrink-0'
+                    : 'lib-chip px-4 py-2 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10 shrink-0';
+            });
+            renderLibrary();
+        };
+
+        function renderLibrary() {
+            const el = document.getElementById('library-content');
+            if (currentLibraryFilter === 'playlists') {
+                el.innerHTML = playlists.length ? playlists.map(p => `
+                    <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center">
+                                <i data-lucide="list-music" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">${p.name}</p>
+                                <p class="text-xs text-slate-400">${(p.trackIds || []).length} songs</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('') : `<p class="text-sm text-slate-400 text-center py-8">No playlists yet. Tap "New Playlist" to create one.</p>`;
+            } else {
+                let list = [...tracks];
+                if (currentLibraryFilter === 'favorites') list = list.filter(t => t.isFavorite);
+                if (currentLibraryFilter === 'recent') list = list.filter(t => t.lastPlayedAt > 0).sort((a, b) => b.lastPlayedAt - a.lastPlayedAt);
+                el.innerHTML = list.length ? list.map(trackRowHTML).join('') : `<p class="text-sm text-slate-400 text-center py-8">No songs match this filter.</p>`;
+            }
+            lucide.createIcons();
+        }
+
+        document.getElementById('search-input').addEventListener('input', renderSearch);
+        function renderSearch() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const res = document.getElementById('search-results');
+            const filtered = q ? tracks.filter(t => 
+                (t.title || '').toLowerCase().includes(q) || 
+                (t.artist || '').toLowerCase().includes(q) ||
+                (t.album || '').toLowerCase().includes(q)
+            ) : tracks;
+            res.innerHTML = filtered.length ? filtered.map(trackRowHTML).join('') : `<p class="text-sm text-slate-400 text-center py-8">No results found for "${q}".</p>`;
+            lucide.createIcons();
+        }
+
+        // Actions: Favorite, Delete, Playlists
+        window.toggleFavorite = async function(id) {
+            const t = tracks.find(x => x.id === id);
+            if (!t) return;
+            t.isFavorite = !t.isFavorite;
+            if (useCloud && currentUser) {
+                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'songs', id), { isFavorite: t.isFavorite });
+            }
+            renderAll();
+            updatePlayerUI();
+        };
+
+        window.toggleFavoriteCurrent = function() {
+            if (queue[currentIndex]) toggleFavorite(queue[currentIndex].id);
+        };
+
+        window.deleteTrack = async function(id) {
+            const t = tracks.find(x => x.id === id);
+            if (!t) return;
+            try {
+                if (useCloud && currentUser) {
+                    if (t.audioPath) await deleteObject(ref(storage, t.audioPath)).catch(() => {});
+                    await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'songs', id));
+                } else {
+                    tracks = tracks.filter(x => x.id !== id);
+                }
+                if (queue[currentIndex]?.id === id) {
+                    audio.pause();
+                    audio.src = '';
+                    isPlaying = false;
+                    queue = queue.filter(x => x.id !== id);
+                    currentIndex = -1;
+                    document.getElementById('mini-player').classList.add('hidden');
+                    document.getElementById('full-player').classList.add('hidden');
+                }
+                showToast("Song removed from cloud library");
+                renderAll();
+            } catch (err) {
+                showToast("Could not delete: " + err.message);
+            }
+        };
+
+        window.openPlaylistModal = () => document.getElementById('playlist-modal').classList.remove('hidden');
+        window.closePlaylistModal = () => document.getElementById('playlist-modal').classList.add('hidden');
+        window.createPlaylist = async function() {
+            const name = document.getElementById('new-playlist-name').value.trim();
+            if (!name) return;
+            if (useCloud && currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'playlists'), { name, trackIds: [], createdAt: Date.now() });
+            } else {
+                playlists.push({ id: 'pl-' + Date.now(), name, trackIds: [] });
+                renderLibrary();
+            }
+            document.getElementById('new-playlist-name').value = '';
+            closePlaylistModal();
+            showToast(`Playlist "${name}" created`);
+        };
+
+        // Audio Streaming & Media Session Controls
+        window.playAllTracks = function() {
+            if (!tracks.length) return showToast("Upload a song first!");
+            queue = [...tracks];
+            loadAndPlay(0);
+        };
+
+        window.playTrackById = function(id) {
+            if (queue[currentIndex]?.id === id && audio.src) {
+                togglePlayPause();
+                return;
+            }
+            queue = [...tracks];
+            const idx = queue.findIndex(t => t.id === id);
+            if (idx === -1) return;
+            loadAndPlay(idx);
+        };
+
+        async function loadAndPlay(index) {
+            if (!queue[index]) return;
+            currentIndex = index;
+            const track = queue[currentIndex];
+            audio.preload = lowBandwidth ? 'none' : 'metadata';
+            audio.src = track.audioUrl;
+            try {
+                await audio.play();
+                isPlaying = true;
+                track.lastPlayedAt = Date.now();
+                if (useCloud && currentUser) {
+                    updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'songs', track.id), { lastPlayedAt: track.lastPlayedAt }).catch(() => {});
+                }
+                setupMediaSession(track);
+            } catch (err) {
+                showToast("Playback error: " + err.message);
+            }
+            document.getElementById('mini-player').classList.remove('hidden');
+            updatePlayerUI();
+            renderHome();
+        }
+
+        function setupMediaSession(track) {
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: track.title,
+                    artist: track.artist,
+                    album: track.album || 'MyCloud Music',
+                    artwork: [{ src: track.coverUrl || demoCover(track.title), sizes: '512x512', type: 'image/png' }]
+                });
+                navigator.mediaSession.setActionHandler('play', togglePlayPause);
+                navigator.mediaSession.setActionHandler('pause', togglePlayPause);
+                navigator.mediaSession.setActionHandler('previoustrack', playPrevious);
+                navigator.mediaSession.setActionHandler('nexttrack', playNext);
+            }
+        }
+
+        window.togglePlayPause = function() {
+            if (!audio.src) return;
+            if (audio.paused) { audio.play(); isPlaying = true; }
+            else { audio.pause(); isPlaying = false; }
+            updatePlayerUI();
+        };
+
+        window.playNext = function() {
+            if (!queue.length) return;
+            const next = isShuffle ? Math.floor(Math.random() * queue.length) : (currentIndex + 1) % queue.length;
+            loadAndPlay(next);
+        };
+
+        window.playPrevious = function() {
+            if (!queue.length) return;
+            if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+            const prev = (currentIndex - 1 + queue.length) % queue.length;
+            loadAndPlay(prev);
+        };
+
+        window.toggleShuffle = function() {
+            isShuffle = !isShuffle;
+            document.getElementById('btn-shuffle').classList.toggle('text-purple-400', isShuffle);
+            showToast(isShuffle ? "Shuffle On" : "Shuffle Off");
+        };
+
+        window.toggleRepeat = function() {
+            isRepeat = !isRepeat;
+            document.getElementById('btn-repeat').classList.toggle('text-purple-400', isRepeat);
+            showToast(isRepeat ? "Repeat On" : "Repeat Off");
+        };
+
+        window.toggleLowBandwidth = function() {
+            lowBandwidth = !lowBandwidth;
+            const btn = document.getElementById('toggle-low-bandwidth');
+            const knob = document.getElementById('low-bw-knob');
+            btn.classList.toggle('bg-purple-600', lowBandwidth);
+            knob.classList.toggle('translate-x-6', lowBandwidth);
+            showToast(lowBandwidth ? "Low-Bandwidth Mode Enabled" : "Standard Streaming");
+        };
+
+        function updatePlayerUI() {
+            const track = queue[currentIndex];
+            if (!track) return;
+            const cover = track.coverUrl || demoCover(track.title);
+            document.getElementById('mini-title').textContent = track.title;
+            document.getElementById('mini-artist').textContent = track.artist;
+            document.getElementById('mini-cover').src = cover;
+            document.getElementById('full-title').textContent = track.title;
+            document.getElementById('full-artist').textContent = track.artist;
+            document.getElementById('full-album').textContent = track.album || 'MyCloud Library';
+            document.getElementById('full-cover').src = cover;
+
+            const iconName = isPlaying ? 'pause' : 'play';
+            const miniPlayEl = document.getElementById('mini-play-icon');
+            if (miniPlayEl) miniPlayEl.outerHTML = `<i id="mini-play-icon" data-lucide="${iconName}" class="w-4 h-4 fill-current ${isPlaying ? '' : 'ml-0.5'}"></i>`;
+            const fullPlayEl = document.getElementById('full-play-icon');
+            if (fullPlayEl) fullPlayEl.outerHTML = `<i id="full-play-icon" data-lucide="${iconName}" class="w-7 h-7 fill-current ${isPlaying ? '' : 'ml-1'}"></i>`;
+
+            const favClass = track.isFavorite ? 'fill-purple-500 text-purple-500' : '';
+            const miniFavEl = document.getElementById('mini-fav-icon');
+            if (miniFavEl) miniFavEl.outerHTML = `<i id="mini-fav-icon" data-lucide="heart" class="w-4 h-4 ${favClass}"></i>`;
+            const fullFavEl = document.getElementById('full-fav-icon');
+            if (fullFavEl) fullFavEl.outerHTML = `<i id="full-fav-icon" data-lucide="heart" class="w-5 h-5 ${favClass}"></i>`;
+            lucide.createIcons();
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (!audio.duration) return;
+            const pct = (audio.currentTime / audio.duration) * 100;
+            document.getElementById('seek-bar').value = pct;
+            document.getElementById('mini-progress-bar').style.width = `${pct}%`;
+            document.getElementById('time-current').textContent = formatTime(audio.currentTime);
+            document.getElementById('time-duration').textContent = formatTime(audio.duration);
+        });
+
+        audio.addEventListener('ended', () => {
+            if (isRepeat) { audio.currentTime = 0; audio.play(); }
+            else playNext();
+        });
+
+        document.getElementById('seek-bar').addEventListener('input', (e) => {
+            if (!audio.duration) return;
+            audio.currentTime = (e.target.value / 100) * audio.duration;
+        });
+
+        window.openFullPlayer = () => document.getElementById('full-player').classList.remove('hidden');
+        window.closeFullPlayer = () => document.getElementById('full-player').classList.add('hidden');
+
+        window.onload = init;
+    </script>
+</body>
+</html>
