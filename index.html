@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M WORLD - Music</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header><h1>🎧 M WORLD</h1><p>Your Music. Your World.</p></header>
+<main>
+<section class="hero"><h2>Discover Your Music</h2><p>Find music for every mood.</p></section>
+<section class="search"><input id="search" placeholder="Search songs or artists"><button id="searchBtn">Search</button></section>
+<nav><button data-tab="discover">Discover</button><button data-tab="favorites">Favourites</button><button data-tab="local">My Library</button></nav>
+<div class="layout"><section><h2 id="sectionTitle">Discover Music</h2><div id="results" class="grid">Search for a song to begin.</div></section>
+<aside><h2>My Music Library</h2><label class="upload">＋ Add music files<input id="fileInput" type="file" accept="audio/*" multiple></label><div id="localList"></div></aside></div>
+</main>
+<footer><div id="nowTitle">Choose a song</div><div id="nowArtist">M WORLD Player</div><div class="controls"><button id="prev">⏮</button><button id="play">▶</button><button id="next">⏭</button></div><input id="seek" type="range" min="0" max="100" value="0"><span id="elapsed">0:00</span> / <span id="duration">0:00</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"></footer>
+<audio id="audio"></audio>
+<script src="assets/app.js"></script>
+</body></html>
