@@ -462,3 +462,62 @@ button:active {
     width: 60px;
   }
 }
+
+
+/* M WORLD — Dashboard Upgrade */
+
+.dashboard-section {
+  margin: 28px 22px;
+}
+
+.dashboard-section h2 {
+  font-size: 23px;
+  margin-bottom: 16px;
+}
+
+.dashboard-section .grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.dashboard-section .card {
+  min-height: 125px;
+  text-align: left;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dashboard-section .card h3 {
+  font-size: 17px;
+}
+
+.dashboard-section .card p,
+.muted {
+  color: #a2adbd;
+  font-size: 13px;
+}
+
+.featured {
+  padding: 28px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #123c30, #142c49);
+}
+
+.featured h2 {
+  font-size: 27px;
+}
+
+.featured p {
+  color: #d0d9e6;
+}
+
+@media(max-width: 700px) {
+  .dashboard-section {
+    margin: 20px 12px;
+  }
+
+  .featured {
+    padding: 22px;
+  }
+}
+
