@@ -1,21 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>M WORLD - Music</title>
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="M WORLD — Your Music. Your World.">
+  <title>M WORLD — Music</title>
+  <link rel="stylesheet" href="assets/style.css">
 </head>
+
 <body>
-<header><h1>🎧 M WORLD</h1><p>Your Music. Your World.</p></header>
-<main>
-<section class="hero"><h2>Discover Your Music</h2><p>Find music for every mood.</p></section>
-<section class="search"><input id="search" placeholder="Search songs or artists"><button id="searchBtn">Search</button></section>
-<nav><button data-tab="discover">Discover</button><button data-tab="favorites">Favourites</button><button data-tab="local">My Library</button></nav>
-<div class="layout"><section><h2 id="sectionTitle">Discover Music</h2><div id="results" class="grid">Search for a song to begin.</div></section>
-<aside><h2>My Music Library</h2><label class="upload">＋ Add music files<input id="fileInput" type="file" accept="audio/*" multiple></label><div id="localList"></div></aside></div>
-</main>
-<footer><div id="nowTitle">Choose a song</div><div id="nowArtist">M WORLD Player</div><div class="controls"><button id="prev">⏮</button><button id="play">▶</button><button id="next">⏭</button></div><input id="seek" type="range" min="0" max="100" value="0"><span id="elapsed">0:00</span> / <span id="duration">0:00</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"></footer>
-<audio id="audio"></audio>
-<script src="assets/app.js"></script>
-</body></html>
+
+  <!-- HEADER -->
+  <header>
+    <h1>🎧 M WORLD</h1>
+    <p>Your Music. Your World.</p>
+  </header>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <p>WELCOME TO M WORLD</p>
+      <h2>Music for Every Mood.</h2>
+      <p>Discover your favourite music and enjoy your own world.</p>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="search">
+      <input
+        id="search"
+        type="search"
+        placeholder="Search songs or artists..."
+        aria-label="Search songs or artists"
+      >
+      <button id="searchBtn">Search</button>
+    </section>
+
+    <!-- NAVIGATION -->
+    <nav aria-label="Music navigation">
+      <button data-tab="discover" class="active">Discover</button>
+      <button data-tab="favorites">♥ Favourites</button>
+      <button data-tab="local">♫ My Library</button>
+    </nav>
+
+    <!-- QUICK DISCOVERY -->
+    <section class="dashboard-section">
+      <h2>Explore Your Music</h2>
+
+      <div class="grid">
+        <button class="card" data-search="Arijit Singh">
+          <h3>🎵 Romantic</h3>
+          <p>Explore romantic music</p>
+        </button>
+
+        <button class="card" data-search="Hindi Hits">
+          <h3>🔥 Hindi Hits</h3>
+          <p>Popular Hindi music</p>
+        </button>
+
+        <button class="card" data-search="English Pop">
+          <h3>🌎 English Pop</h3>
+          <p>Discover global sounds</p>
+        </button>
+
+        <button class="card" data-search="Relaxing Music">
+          <h3>🌙 Relax</h3>
+          <p>Music for calm moments</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- FEATURED -->
+    <section class="dashboard-section featured">
+      <p>YOUR MUSIC EXPERIENCE</p>
+      <h2>Discover. Play. Repeat.</h2>
+      <p>Your favourite sounds, all in one place.</p>
+    </section>
+
+    <!-- MUSIC RESULTS -->
+    <div class="layout">
+
+      <section class="music-content">
+        <h2 id="sectionTitle">Discover Music</h2>
+
+        <div id="results" class="grid">
+          Search for a song to begin.
+        </div>
+      </section>
+
+      <!-- LOCAL LIBRARY -->
+      <aside>
+        <h2>♫ My Music Library</h2>
+
+        <label class="upload">
+          ＋ Add music files
+          <input
+            id="fileInput"
+            type="file"
+            accept="audio/*"
+            multiple
+          >
+        </label>
+
+        <div id="localList"></div>
+      </aside>
+
+    </div>
+
+    <!-- RECENTLY PLAYED -->
+    <section class="dashboard-section">
+      <h2>Recently Played</h2>
+      <p class="muted">Your listening history will appear here in a future update.</p>
+    </section>
+
+  </main>
+
+  <!-- MUSIC PLAYER -->
+  <footer>
+
+    <div id="nowTitle">Choose a song</div>
+    <div id="nowArtist">M WORLD Player</div>
+
+    <div class="controls">
+      <button id="prev" aria-label="Previous song">⏮</button>
+      <button id="play" aria-label="Play or pause">▶</button>
+      <button id="next" aria-label="Next song">⏭</button>
+    </div>
+
+    <input
+      id="seek"
+      type="range"
+      min="0"
+      max="100"
+      value="0"
+      aria-label="Song progress"
+    >
+
+    <span id="elapsed">0:00</span>
+    /
+    <span id="duration">0:00</span>
+
+    <input
+      id="volume"
+      type="range"
+      min="0"
+      max="1"
+      step="0.01"
+      value="0.8"
+      aria-label="Volume"
+    >
+
+  </footer>
+
+  <audio id="audio"></audio>
+
+  <script src="assets/app.js"></script>
+
+</body>
+</html>
